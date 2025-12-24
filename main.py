@@ -40,7 +40,7 @@ def list_posts(query: str | None = Query(default=None, description="Text to sear
 
 
 @app.get("/posts/{post_id}")
-def get_posts(post_id: int, content: bool | None = Query(default=True, description="Query param to hide content")):
+def get_posts(post_id: int, content: bool | None = Query(default=True, description="Query param to show content")):
     for post in BLOG_POSTS:
         if post["id"] == post_id:
             if not content:
@@ -77,5 +77,15 @@ def update_post(post_id: int, data: dict = Body(...)):
             if "content" in data:
                 post["content"] = data["content"]
             return {"message": "Post updated successfully.", "data": post}
+
+    raise HTTPException(status_code=404, detail="Post not found")
+
+
+@app.delete("/posts/{post_id}", status_code=204)
+def delete_post(post_id: int):
+    for index, post in enumerate(BLOG_POSTS):
+        if post["id"] == post_id:
+            BLOG_POSTS.pop(index)
+            return  # No content to return, only status_code 204
 
     raise HTTPException(status_code=404, detail="Post not found")
